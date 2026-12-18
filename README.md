@@ -27,7 +27,7 @@ flowchart TB
   end
 
   subgraph srv["AI server on the LAN: Ubuntu, Docker, ROCm"]
-    llm["GPU: main LLM<br/>Qwen 4 MoE, W4A8, 262K context"]
+    llm["GPU: main LLM<br/>Qwen 4, 1M context"]
     cpu["CPU services<br/>Embeddings: Qwen3-Embedding 0.6B<br/>Reranker: BGE<br/>Vision: MiniCPM-V 4.6<br/>OCR: PaddleOCR<br/>Speech: faster-whisper, Silero"]
     sx["SearXNG metasearch"]
   end
