@@ -116,7 +116,7 @@ repairs client machines, and client data stays with the same local model.
 
 One person and two AI coding agents.
 
-- **Early 2026:** I wrote the first backend by hand (the project was called Jarvis):
+- **Early 2026:** I wrote the first backend by hand:
   API, React interface, library, memory, agents, tools, web search, Python executor
   and task graph.
 - **April 2026:** I designed the full refactor. Backend monoliths of 2–3 thousand
