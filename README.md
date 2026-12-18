@@ -5,8 +5,8 @@
 Elira is a desktop AI assistant that runs entirely on my own hardware. A Windows
 desktop app holds the agent, its tools, memory and conversations. A Linux AI server
 on the home network serves every model it uses. **No cloud inference:** prompts,
-files and answers stay inside the local network. Only web search and page reading
-reach the internet.
+files and answers never go to a third-party AI service. The internet is used only
+for web search, reading pages and the encrypted tunnel to client PCs.
 
 This repository is a showcase of the architecture. The source code is private and
 available on request.
@@ -23,6 +23,7 @@ flowchart TB
     loop --> exec["Tool executor: permission modes, approvals, audit"]
     loop --> mem["Memory and library: SQLite, RAG index, run journals"]
     exec --> tools["42 built-in tools, MCP servers, SSH, skills"]
+    api --> hn["Helpnet operator: PC folders, a chat per PC, maintenance plans"]
   end
 
   subgraph srv["AI server on the LAN: Ubuntu, Docker, ROCm"]
@@ -35,6 +36,12 @@ flowchart TB
   api --> cpu
   api --> sx
   sx --> web((Internet))
+
+  subgraph clients["Client PCs: small businesses"]
+    cpc["Windows PCs with the Helpnet module, SSH and RustDesk"]
+  end
+
+  hn -- "private WireGuard tunnel, pinned keys" --> cpc
 ```
 
 The split is deliberate. The PC owns everything that belongs to the user: tools,
@@ -66,6 +73,33 @@ speech run on the CPU so they never compete with it for video memory.
 - **Desktop companion.** A small always-on-top spark at the screen edge that opens
   a quick question to Elira.
 
+## Helpnet: remote IT support on the same agent
+
+The same backend also runs Helpnet, my remote IT-support service for the Windows
+computers of small businesses. The agent that works on my PC also diagnoses and
+repairs client machines, and client data stays with the same local model.
+
+- **Enrollment.** Each PC gets a personal installer with its own identity and keys
+  for a private WireGuard network. After installation the PC registers itself and
+  appears in the operator console, where it is filed into a company folder.
+- **A chat per PC.** Every client computer has its own chat. The agent checks it
+  over the private tunnel: system state, Windows event logs, and watching a chosen
+  log for up to four hours with alerts in the chat. Skills cover blue screens,
+  malware, slow computers and printers.
+- **Same rules as at home.** Commands on a client PC go through the same tool
+  executor with permission modes, approvals and an audit trail. The SSH host keys of
+  client PCs and the TLS certificate of the registration server are pinned.
+- **Maintenance without surprises.** Updates of Helpnet's own components are a fixed
+  set of operations. The operator sees the plan for one PC before it runs, and
+  arbitrary programs or commands cannot be sent through this channel. Every job is
+  tied to its request and SHA-256 hashes. An outcome without a receipt stays "not
+  confirmed" instead of being reported as success.
+- **One-time codes and revocation.** A repair package is unlocked with a one-time
+  code that lives 15 minutes and never appears in command lines, URLs or logs. Any
+  PC's access can be revoked from the console.
+- **Remote desktop** through RustDesk, in the same package, for when a person needs
+  to see the screen.
+
 ## Stack
 
 | Layer | Technology |
@@ -76,6 +110,7 @@ speech run on the CPU so they never compete with it for video memory.
 | Inference | vLLM (main model), llama.cpp (embeddings, reranker, vision) |
 | Services | PaddleOCR, faster-whisper, Silero TTS, SearXNG |
 | Agent protocols | OpenAI-compatible API, MCP (stdio and HTTP), SSH |
+| Remote support | WireGuard, OpenSSH, PowerShell, RustDesk |
 
 ## How it is built
 
